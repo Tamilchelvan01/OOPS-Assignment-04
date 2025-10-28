@@ -1,0 +1,68 @@
+import java.util.ArrayList;
+import java.util.List;
+
+class InMemoryDatabase {
+    private List<String> data = new ArrayList<>();
+    private List<String> backup = new ArrayList<>();
+
+    // Begin transaction: create a backup of current data
+    public void beginTransaction() {
+        backup = new ArrayList<>(data);
+        System.out.println("Transaction started.");
+    }
+
+    // Commit: confirm changes
+    public void commit() {
+        backup.clear();
+        System.out.println("Transaction committed successfully.");
+    }
+
+    // Rollback: restore data from backup
+    public void rollback() {
+        data = new ArrayList<>(backup);
+        backup.clear();
+        System.out.println("Transaction rolled back.");
+    }
+
+    // Example operations
+    public void insert(String record) {
+        data.add(record);
+        System.out.println("Inserted: " + record);
+    }
+
+    public void delete(String record) {
+        data.remove(record);
+        System.out.println("Deleted: " + record);
+    }
+
+    public void showData() {
+        System.out.println("Current Data: " + data);
+    }
+}
+
+public class Main {
+    public static void main(String[] args) {
+        InMemoryDatabase db = new InMemoryDatabase();
+
+        // Start a transaction
+        db.beginTransaction();
+
+        try {
+            db.insert("Alice");
+            db.insert("Bob");
+            
+            // Simulate an error
+            if (true) throw new Exception("Something went wrong!");
+
+            db.insert("Charlie");
+
+            // If no errors, commit
+            db.commit();
+        } catch (Exception e) {
+            System.out.println("Error: " + e.getMessage());
+            db.rollback();  // Undo all operations
+        }
+
+        db.showData();
+    }
+}
